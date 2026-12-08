@@ -1,0 +1,13 @@
+build/
+build-*/
+cmake-build-*/
+.git/
+.github/
+.vscode/
+.idea/
+.DS_Store
+*.o
+*.a
+*.so
+CMakeCache.txt
+CMakeFiles/
