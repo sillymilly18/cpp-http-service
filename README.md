@@ -1,21 +1,23 @@
 # TaskFlow API — C++20 HTTP service
 
+[![CI](https://github.com/sillymilly18/cpp-http-service/actions/workflows/ci.yml/badge.svg)](https://github.com/sillymilly18/cpp-http-service/actions/workflows/ci.yml)
+
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white) ![Boost.Beast](https://img.shields.io/badge/Boost-Beast-24346F) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql) [![CI](https://github.com/sillymilly18/cpp-http-service/actions/workflows/ci.yml/badge.svg)](https://github.com/sillymilly18/cpp-http-service/actions/workflows/ci.yml)
 
 **A small, complete HTTP backend in modern C++.** Focus: request lifecycle, concurrency, error handling, relational persistence and testability. Not a production-ready public-facing service.
 
 ## At a glance
 
-| Capability | Implementation |
-|---|---|
-| HTTP server | Boost.Beast + Boost.JSON, HTTP/1.1, keep-alive, 15-second I/O timeouts |
-| Concurrency | Boost.Asio fixed worker thread pool (configurable `WORKERS`) |
-| API | JSON CRUD for tasks, health endpoint, typed status codes |
-| Storage | PostgreSQL via `libpq`, parameterized SQL |
+| Capability   | Implementation                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| HTTP server  | Boost.Beast + Boost.JSON, HTTP/1.1, keep-alive, 15-second I/O timeouts                      |
+| Concurrency  | Boost.Asio fixed worker thread pool (configurable `WORKERS`)                                |
+| API          | JSON CRUD for tasks, health endpoint, typed status codes                                    |
+| Storage      | PostgreSQL via `libpq`, parameterized SQL                                                   |
 | Architecture | `IRepository` interface, memory test implementation, PostgreSQL implementation, HTTP router |
-| Build | CMake, GCC/Clang, C++20 |
-| Tests | CTest + optional GoogleTest unit tests for route and repository behavior |
-| Deployment | Multi-stage Docker image, Docker Compose, GitHub Actions |
+| Build        | CMake, GCC/Clang, C++20                                                                     |
+| Tests        | CTest + optional GoogleTest unit tests for route and repository behavior                    |
+| Deployment   | Multi-stage Docker image, Docker Compose, GitHub Actions                                    |
 
 ## Architecture
 
@@ -59,14 +61,14 @@ curl -X DELETE http://localhost:8080/tasks/1
 
 ### API reference
 
-| Method | Route | Request body | Response |
-|---|---|---|---|
-| GET | `/health` | — | `200` health JSON |
-| GET | `/tasks` | — | `200` task array |
-| POST | `/tasks` | `{ "title": "..." }` | `201` task |
-| GET | `/tasks/{id}` | — | `200` task or `404` |
-| PATCH | `/tasks/{id}` | `{ "title": "..." }`, `{ "done": true }`, or both | `200` task or `404` |
-| DELETE | `/tasks/{id}` | — | `200` deleted or `404` |
+| Method | Route         | Request body                                      | Response               |
+| ------ | ------------- | ------------------------------------------------- | ---------------------- |
+| GET    | `/health`     | —                                                 | `200` health JSON      |
+| GET    | `/tasks`      | —                                                 | `200` task array       |
+| POST   | `/tasks`      | `{ "title": "..." }`                              | `201` task             |
+| GET    | `/tasks/{id}` | —                                                 | `200` task or `404`    |
+| PATCH  | `/tasks/{id}` | `{ "title": "..." }`, `{ "done": true }`, or both | `200` task or `404`    |
+| DELETE | `/tasks/{id}` | —                                                 | `200` deleted or `404` |
 
 Validation rejects blank task titles and titles longer than 200 bytes. HTTP request body limit: 64 KiB. Malformed JSON and missing required fields return `400`; unknown routes return `404`.
 
@@ -101,15 +103,15 @@ ctest --test-dir build-asan --output-on-failure
 
 Local checks completed on 8 December 2026 on macOS with Docker:
 
-| Check | Observed result |
-|---|---|
-| `GET /health` | HTTP 200 |
-| Task create/read/update/delete | HTTP 201/200 and expected data |
-| Invalid JSON and blank title | HTTP 400 |
-| PostgreSQL container restart | Previously created task retained |
-| Docker build-stage CTest | 2/2 suites passed (`task_tests`, `gtest_suite`) |
-| 50 GET requests, up to 10 concurrent | 50 HTTP 200 responses |
-| 50 POST requests, up to 10 concurrent | 50 HTTP 201 responses, 50 new tasks present |
+| Check                                 | Observed result                                 |
+| ------------------------------------- | ----------------------------------------------- |
+| `GET /health`                         | HTTP 200                                        |
+| Task create/read/update/delete        | HTTP 201/200 and expected data                  |
+| Invalid JSON and blank title          | HTTP 400                                        |
+| PostgreSQL container restart          | Previously created task retained                |
+| Docker build-stage CTest              | 2/2 suites passed (`task_tests`, `gtest_suite`) |
+| 50 GET requests, up to 10 concurrent  | 50 HTTP 200 responses                           |
+| 50 POST requests, up to 10 concurrent | 50 HTTP 201 responses, 50 new tasks present     |
 
 These are functional and small-scale concurrency checks, not a production load benchmark. GitHub Actions also runs CTest, an end-to-end PostgreSQL smoke test, and a concurrent request check. CI status is shown by the badge above.
 
