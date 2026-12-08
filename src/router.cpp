@@ -17,7 +17,7 @@ Response err(const Request& req, http::status status, const std::string& message
     return reply(req,status,"{\"error\":"+json_escape(message)+"}");
 }
 std::optional<boost::json::object> parse_body(const std::string& body) {
-    boost::json::error_code ec;
+    boost::system::error_code ec;
     auto parsed=boost::json::parse(body,ec);
     if(ec||!parsed.is_object()) return std::nullopt;
     return parsed.as_object();
